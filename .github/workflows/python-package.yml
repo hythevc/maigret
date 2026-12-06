@@ -1,14 +1,25 @@
 name: Linting and testing
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 on:
   push:
     branches: [main]
   pull_request:
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+      - ".claude/**"
+      - ".agents/**"
+      - "skills/**"
     branches: [main]
     types: [opened, synchronize, reopened]
 
 jobs:
   build:
+    if: (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
     runs-on: ubuntu-latest
 
     strategy:
@@ -49,6 +60,7 @@ jobs:
           path: htmlcov
 
   minimal-install:
+    if: (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
     # Verify a fresh `pip install maigret` succeeds and the test suite
     # passes WITHOUT the optional [pdf] extra and WITHOUT system cairo.
     # Catches regressions where core code accidentally grows a hard
