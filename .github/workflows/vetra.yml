@@ -1,13 +1,19 @@
 name: Vetra pilot checks
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 on:
   push:
     paths: ['vetra/**', 'tests/test_vetra*.py', 'requirements-vetra.txt', '.github/workflows/vetra.yml']
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     paths: ['vetra/**', 'tests/test_vetra*.py', 'requirements-vetra.txt', '.github/workflows/vetra.yml']
 permissions:
   contents: read
 jobs:
   test:
+    if: (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
